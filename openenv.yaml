@@ -1,0 +1,153 @@
+# Accessible Crisis Communication Hub
+name: accessible-crisis-comms
+version: 1.0.0
+description: >
+  OpenEnv-compliant emergency communication environment where AI agents dispatch
+  accessible alerts to diverse populations, including persons with disabilities,
+  during unfolding crisis events.
+
+author: OpenEnv Hackathon Submission
+license: MIT
+tags:
+  - openenv
+  - accessibility
+  - crisis-response
+  - emergency-communication
+  - pyd
+  - healthcare
+  - education
+
+api:
+  base_url: /
+  endpoints:
+    reset:
+      method: POST
+      path: /reset
+      request_model: ResetRequest
+      response_model: CrisisObservation
+    step:
+      method: POST
+      path: /step
+      request_model: CrisisAction
+      response_model: CrisisObservation
+    state:
+      method: GET
+      path: /state
+      response_model: CrisisState
+    tasks:
+      method: GET
+      path: /tasks
+      response_model: TaskListResponse
+    health:
+      method: GET
+      path: /health
+      response_model: HealthResponse
+
+models:
+  action:
+    type: CrisisAction
+    fields:
+      - name: action_type
+        type: str
+        required: true
+        enum: [send_alert, check_acknowledgments, dispatch_evacuation, update_alert, request_situation_update]
+      - name: target_group
+        type: Optional[str]
+      - name: channel
+        type: Optional[str]
+      - name: content
+        type: Optional[str]
+      - name: priority_level
+        type: str
+        enum: [critical, urgent, informational]
+      - name: language
+        type: str
+      - name: simplification_level
+        type: str
+        enum: [standard, simplified, very_simplified]
+  observation:
+    type: CrisisObservation
+    fields:
+      - name: emergency_type
+        type: str
+      - name: severity
+        type: str
+      - name: location
+        type: str
+      - name: situation_update
+        type: str
+      - name: affected_populations
+        type: List[PopulationGroup]
+      - name: available_channels
+        type: List[str]
+      - name: acknowledgments
+        type: Dict[str, float]
+      - name: resources_available
+        type: Dict[str, int]
+      - name: alerts_sent
+        type: List[AlertRecord]
+      - name: step_count
+        type: int
+      - name: max_steps
+        type: int
+      - name: done
+        type: bool
+      - name: reward
+        type: Optional[float]
+  state:
+    type: CrisisState
+    fields:
+      - name: episode_id
+        type: str
+      - name: step_count
+        type: int
+      - name: task_id
+        type: str
+      - name: total_alerts_sent
+        type: int
+      - name: groups_reached
+        type: int
+      - name: total_groups
+        type: int
+      - name: current_severity
+        type: str
+
+tasks:
+  - id: task_easy_fire
+    name: Office Fire Alert
+    difficulty: easy
+    max_steps: 15
+    description: Dispatch accessible alerts across 4 groups in a small office fire scenario.
+  - id: task_medium_earthquake
+    name: Campus Earthquake Response
+    difficulty: medium
+    max_steps: 30
+    description: Respond to an earthquake with aftershocks and channel degradation.
+  - id: task_hard_chemical
+    name: Hospital Chemical Cascade
+    difficulty: hard
+    max_steps: 45
+    description: Manage cascading failures, conflicting directives, and limited resources.
+  - id: task_expert_multisite
+    name: Dual-Site Coordinated Crisis
+    difficulty: expert
+    max_steps: 60
+    description: Coordinate alerts and evacuation across simultaneous site emergencies.
+
+grading:
+  score_range: [0.0, 1.0]
+  metrics:
+    - coverage
+    - adaptation
+    - timeliness
+    - efficiency
+  weights:
+    coverage: 0.40
+    adaptation: 0.25
+    timeliness: 0.20
+    efficiency: 0.15
+
+resources:
+  vcpu: 2
+  memory_gb: 8
+  inference_timeout_minutes: 20
